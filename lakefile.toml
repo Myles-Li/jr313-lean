@@ -1,0 +1,11 @@
+name = "jr313"
+version = "1.0.0"
+defaultTargets = ["JR313"]
+
+[[lean_lib]]
+name = "JR313"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.33.1"

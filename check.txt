@@ -1,0 +1,28 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+45e166ff55f3cc51e39308854f1fe38b1de53287c3781e1fcf6bbde0e6b52904  JR313.lean
+lake env lean -j 3 -o .lake/build/lib/lean/JR313.olean JR313.lean
+'JR313.conjecture_3_13_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JR313.conjecture_3_13' depends on axioms: [propext, Classical.choice, Quot.sound]
+lake env leanchecker -v JR313
+replaying JR313
+Kernel replay succeeded
+def JR313.risk.{u_1, u_2} : {X : Type u_1} →
+  {ι : Type u_2} → [inst : MeasurableSpace X] → MeasureTheory.Measure X → (X → ℝ) → (ι → X → ℝ) → ℕ → ℝ :=
+fun {X} {ι} [MeasurableSpace X] μ f φ h => ⨅ θ, ∫ (x : X), (θ.bias + ∑ i, θ.weight i * φ (θ.unit i) x - f x) ^ 2 ∂μ
+def JR313.Discriminatory.{u_1, u_2} : {X : Type u_1} →
+  {ι : Type u_2} → [inst : MeasurableSpace X] → MeasureTheory.Measure X → (ι → X → ℝ) → Prop :=
+fun {X} {ι} [MeasurableSpace X] μ φ =>
+  ∀ (u : X → ℝ), Measurable u → MeasureTheory.Integrable u μ → (∀ (j : ι), ∫ (x : X), φ j x * u x ∂μ = 0) → u =ᵐ[μ] 0
+def JR313.firstZero : (ℕ → ℝ) → WithTop ℕ :=
+fun I => ⨅ k, ↑↑k
+JR313.conjecture_3_13 {d : ℕ} {a b : ℝ} {μ : MeasureTheory.Measure (JR313.Cube d a b)} [MeasureTheory.IsFiniteMeasure μ]
+  {σ : ℝ → ℝ} {f : JR313.Cube d a b → ℝ} (hf : Measurable f) (hb : ∃ B, ∀ (x : JR313.Cube d a b), ‖f x‖ ≤ B)
+  (hm : Measurable σ) (loc : JR313.LocallyBounded σ) (disc : JR313.Discriminatory μ (JR313.ridge σ)) (h : ℕ)
+  (hk : ↑h < JR313.firstZero (JR313.risk μ f (JR313.ridge σ))) :
+  JR313.risk μ f (JR313.ridge σ) (h + 1) < JR313.risk μ f (JR313.ridge σ) h
+JR313.conjecture_3_13_pos {d : ℕ} {a b : ℝ} {μ : MeasureTheory.Measure (JR313.Cube d a b)}
+  [MeasureTheory.IsFiniteMeasure μ] {σ : ℝ → ℝ} {f : JR313.Cube d a b → ℝ} (hf : Measurable f)
+  (hb : ∃ B, ∀ (x : JR313.Cube d a b), ‖f x‖ ≤ B) (hm : Measurable σ) (loc : JR313.LocallyBounded σ)
+  (disc : JR313.Discriminatory μ (JR313.ridge σ)) (h : ℕ) (hp : 0 < JR313.risk μ f (JR313.ridge σ) h) :
+  JR313.risk μ f (JR313.ridge σ) (h + 1) < JR313.risk μ f (JR313.ridge σ) h

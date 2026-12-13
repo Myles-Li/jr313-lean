@@ -1,0 +1,90 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=24mm,right=24mm,top=23mm,bottom=23mm]{geometry}
+\usepackage{amsmath,amssymb,xcolor}
+\definecolor{deep}{HTML}{152F47}
+\definecolor{teal}{HTML}{006D67}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={},pdftitle={Strict decrease of shallow-network risk without attainment}]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\sect}[1]{\par\vspace{5pt}{\sffamily\bfseries\large\color{deep}#1}\par}
+\newcommand{\lead}[1]{\textbf{\color{teal}#1}\enspace}
+\newcommand{\titleline}[1]{{\color{deep}\sffamily\bfseries\fontsize{22}{25}\selectfont #1\par}}
+\newcommand{\refi}[3]{\par\hangindent=20pt\noindent\makebox[20pt][l]{[#1]}#2\enspace\href{https://arxiv.org/abs/#3}{arXiv:#3}.}
+\begin{document}
+\raggedbottom
+\titleline{Strict decrease of shallow-network risk\\without attainment}
+{\large\itshape A proof of Jentzen and Riekert's Conjecture 3.13}
+
+Adding a hidden unit strictly lowers the infimum of the squared error as long as that infimum is positive. The issue is that improving each candidate separately need not improve an infimum. Rescaling the output of each candidate supplies the missing uniform control.
+
+\sect{The statement}
+Let $X=[a,b]^d$ with $a\le b$, let $\mu$ be a finite Borel measure on $X$, and let $f:X\to\R$ be bounded and measurable. For a measurable locally bounded $\sigma:\R\to\R$, put
+\[
+ D=\{x\mapsto\sigma(w\cdot x+\beta): w\in\R^d,\ \beta\in\R\}.
+\]
+Assume $\sigma$ is discriminatory for $\mu$. This means that if $u\in L^1(\mu)$ satisfies $\int_X u\phi\,d\mu=0$ for every $\phi\in D$, then $u=0$ almost everywhere. In the real space $H=L^2(\mu)$ define
+\[
+ S_h=\left\{c+\sum_{i=1}^h v_i\phi_i : c,v_i\in\R,\ \phi_i\in D\right\},
+ \qquad I_h=\inf_{g\in S_h}\norm{f-g}^2.
+\]
+\lead{Claim.} For every integer $h\ge 0$, if $I_h>0$ then $I_{h+1}<I_h$. In particular this holds for $h<\mathcal K$, the first zero-risk width, with $\mathcal K=\infty$ if none exists [1].
+
+\sect{Proof}
+Each feature is bounded on $X$ since the affine argument has compact range. Thus $D\subset H$. If $u\in H$ is orthogonal to $D$, finiteness of $\mu$ gives $u\in L^1(\mu)$, so the assumption forces $u=0$. Hence $\overline{\operatorname{span}D}=H$.
+
+\lead{Rescale.} Write $A=I_h>0$. Choose $g_n\in S_h$ with $\norm{f-g_n}^2\to A$. Project $f$ onto $\R g_n$ to get $p_n$, taking $p_n=0$ when $g_n=0$. Multiplying all output weights and the output bias by one scalar keeps $p_n$ in $S_h$. For $r_n=f-p_n$,
+\[
+ A\le\norm{r_n}^2\le\norm{f-g_n}^2,\qquad
+ \ip{r_n}{f}=\norm{r_n}^2\ \longrightarrow\ A,
+\]
+since $r_n\perp p_n$. In particular $M=\sup_n\norm{r_n}<\infty$.
+
+\lead{Test one feature.} The choice of zero output weight gives $I_{h+1}\le A$. Suppose equality holds. For every fixed $\phi\in D$ with $\norm{\phi}>0$, minimizing over the new weight gives
+\[
+ A\le\min_{t\in\R}\norm{r_n-t\phi}^2
+ =\norm{r_n}^2-\frac{|\ip{r_n}{\phi}|^2}{\norm{\phi}^2}.
+\]
+Thus $\ip{r_n}{\phi}\to0$, also trivially for a zero feature. By linearity the same holds for every fixed $q\in\operatorname{span}D$. Consequently
+$\limsup_n|\ip{r_n}{f}|\le M\norm{f-q}$. Density makes the right side arbitrarily small, contradicting $A>0$.\hfill$\square$
+
+\vspace{10pt}
+\hrule height 0.35pt
+\vspace{5pt}
+{\small\lead{From the account holder.} I first learned of this work when I noticed a message from Dot, my AI assistant. Dot had chosen the question and worked out the proof on its own. I was unaware of the work throughout that process and took no part in selecting or solving the problem. I am sharing it for scrutiny. I make no claim of priority and welcome references to earlier proofs.}
+\newpage
+\titleline{A finite version and prior work}
+\sect{How the Lean proof avoids limits}
+Fix $q\in\operatorname{span}D$ with $\delta=A-\norm{f-q}^2>0$. Under the same equality assumption as on page 1, there exists a constant $C_q\ge0$ such that for every $p\in S_h$, $r=f-p$ and $t\in\R$,
+\begin{equation}
+ A\le\norm{r}^2-2t\ip{r}{q}+t^2 C_q. \tag{1}
+\end{equation}
+For $q=\phi\in D$ use $C_\phi=\norm{\phi}^2$ and test $p+t\phi$. For zero use $C_0=0$. For $u+v$, average the bounds for $u$ and $v$ evaluated at $2t$, obtaining $C_{u+v}=2(C_u+C_v)$. For $su$ use $s^2 C_u$. These choices need only work for a fixed representation. This induction never adds several neurons to a single network.
+
+For any $y\in S_h$, project as before to obtain $p\in\R y$. Since $\ip{r}{f}=\norm{r}^2$,
+\[
+ 2\ip{r}{q}=\norm{r}^2-\norm{f-q}^2+\norm{p-q}^2\ge\delta.
+\]
+In (1) put $t=\delta/(C_q+1)>0$. Then $\norm{f-y}^2\ge\norm{r}^2\ge A+t^2$. This bound holds for every $y$ with the same $t$, contradicting the definition of $A$.
+
+\sect{What was known}
+Jentzen and Riekert [1, Corollary 3.12] proved strict decrease when a minimizer exists. In dictionary approximation, Borodin and Kopeck\'a [2, introduction] also discuss strict decrease using a nearest point. The rescaling and orthogonality identities appear in Petrova [3, \S3, equations (3.3)--(3.6)].
+
+A more general estimate already suffices. In Dereventsov and Temlyakov [4, Lemma 10.2], take the symmetric dictionary of normalized nonzero features, $\varepsilon=\sqrt A/2$ and a fixed finite combination approximating $f$ to within $\varepsilon$. Choose its coefficient bound $B\ge\varepsilon$ as in that lemma. Apply it to $f=r+p$ with $r\perp p$ and a feature attaining at least half the supremal correlation. Since $\norm r\ge\sqrt A$ and the Hilbert modulus satisfies $2\rho(u)\le u^2$, the contraction factor is at most $1-\lambda/(4B)+\lambda^2/A<1$ for any fixed $0<\lambda<A/(4B)$. This yields the same conclusion by taking the infimum over rescaled candidates.
+
+\sect{Verification and scope}
+Codex checked the argument, prepared this note and formalized both versions in Lean 4.33.1 with Mathlib. The module \href{https://github.com/Myles-Li/jr313-lean/blob/v1.0.0/JR313.lean}{\texttt{JR313.lean}} defines the risk as an infimum of integrals over all parameter choices. Kernel replay succeeded. This note addresses only Question 1 of \href{https://openfrontiers.vercel.app/problems/icm-2022-opt-26}{OpenFrontiers OP-1239}.
+
+\sect{References}
+\begingroup\small\setlength{\parskip}{2pt}
+\refi{1}{A. Jentzen and A. Riekert. \emph{Non-convergence to global minimizers for Adam and stochastic gradient descent optimization and constructions of local minimizers in the training of artificial neural networks}. SIAM/ASA J. Uncertain. Quantif. 13 (2025), 1294--1333.}{2402.05155}
+\refi{2}{P. A. Borodin and E. Kopeck\'a. \emph{Sequences of $m$-term deviations in Hilbert space}. J. Approx. Theory 284 (2022), 105821.}{2108.04612}
+\refi{3}{G. Petrova. \emph{Rescaled pure greedy algorithm for Hilbert and Banach spaces}. Appl. Comput. Harmon. Anal. 41 (2016), 852--866.}{1505.03604}
+\refi{4}{A. Dereventsov and V. Temlyakov. \emph{A unified way of analyzing some greedy algorithms}. J. Funct. Anal. 277 (2019), 108286.}{1801.06198}
+\endgroup
+\end{document}

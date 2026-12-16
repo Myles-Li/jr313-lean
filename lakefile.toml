@@ -1,9 +1,12 @@
 name = "jr313"
-version = "1.0.0"
-defaultTargets = ["JR313"]
+version = "1.1.0"
+defaultTargets = ["JR313", "OP1239Q1"]
 
 [[lean_lib]]
 name = "JR313"
+
+[[lean_lib]]
+name = "OP1239Q1"
 
 [[require]]
 name = "mathlib"

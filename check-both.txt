@@ -1,0 +1,35 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+All dependency revisions match lake-manifest.json.
+Build with the pinned precompiled dependencies on LEAN_PATH.
+45e166ff55f3cc51e39308854f1fe38b1de53287c3781e1fcf6bbde0e6b52904  JR313.lean
+9419397f398b81866f05832e12992c7f4a61ebc7872323a20ead7a98ad04d383  OP1239Q1.lean
+
+lean -j2 -o JR313.olean JR313.lean
+'JR313.conjecture_3_13_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JR313.conjecture_3_13' depends on axioms: [propext, Classical.choice, Quot.sound]
+leanchecker -v JR313
+replaying JR313
+Kernel replay succeeded.
+
+lean -j2 -o OP1239Q1.olean OP1239Q1.lean
+'OP1239.strict_best' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OP1239.dense_of_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OP1239.risk_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OP1239.network_errors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OP1239.below_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OP1239.question_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OP1239.finite_from_constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OP1239.conjecture_3_13' depends on axioms: [propext, Classical.choice, Quot.sound]
+leanchecker -v OP1239Q1
+replaying OP1239Q1
+Kernel replay succeeded.
+
+Joint import check
+import JR313
+import OP1239Q1
+#print axioms JR313.conjecture_3_13
+#print axioms OP1239.conjecture_3_13
+'JR313.conjecture_3_13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OP1239.conjecture_3_13' depends on axioms: [propext, Classical.choice, Quot.sound]
+Joint import succeeded.

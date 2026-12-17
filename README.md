@@ -37,6 +37,19 @@ The input is a product of closed real intervals with a finite Borel measure. The
 
 The first module uses a finite span estimate in place of a limiting argument. The second uses span induction to obtain a quadratic estimate sufficient for strict decrease. The explicit numerical lower bound in the second note is a paper result and has no separate Lean theorem here.
 
+## Licenses and attribution
+
+The following grants cover only the rights the project can license in its own contributions.
+
+| Material | License |
+|---|---|
+| Lean proofs (`JR313.lean`, `OP1239Q1.lean`) and project configuration (`lakefile.toml`, `lean-toolchain`, `.gitattributes`, `.gitignore`) | [MIT](LICENSE). Retain the copyright and permission notices when redistributing copies or substantial portions. |
+| Original text and figures in this README and both notes, including their source and PDF forms (`Note.tex`, `JR313.pdf`, `OP1239Q1.md`, `OP1239Q1.typ`, `OP1239Q1.pdf`) | [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). |
+
+**Suggested credit for the notes.** *Two Lean proofs of Jentzen and Riekert’s Conjecture 3.13*, [jr313-lean](https://github.com/Myles-Li/jr313-lean), version or commit used, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Link to the specific note or revision and indicate any changes.
+
+These grants do not change the terms of the original problem, cited publications, OpenFrontiers records, third-party code, dependencies or embedded fonts. Preserve their respective credits and licenses. See [scope and provenance](#scope-and-provenance) and the references below. The generated dependency manifest, checksum list and tool output in the verification logs are records, with no separate license grant here. Any project Lean source reproduced in the logs remains under MIT.
+
 ## Reproduce the checks
 
 The project pins Lean 4.33.1 and Mathlib commit `0df444a360eaa60ab8c11dca51a86af692955474`. With Lean’s toolchain manager installed, run from the repository root.

@@ -26,6 +26,8 @@ The numbering follows the 2024 preprint. In the [March 2025 manuscript](https://
 
 ## What Lean checks
 
+> *I need someone to Lean on*
+
 The input is a product of closed real intervals with a finite Borel measure. The target is bounded and measurable. The activation is measurable, locally bounded and discriminatory in the sense of Definition 3.7. Both modules connect the infimum of the squared-error integral over network parameters to the Hilbert-space argument. Width zero and zero output weights are allowed.
 
 | Declaration | Result |

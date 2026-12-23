@@ -1,0 +1,187 @@
+% Independent preprint. Build instructions and notices are in BUILD.md.
+\documentclass[twoside,11pt]{article}
+\usepackage[preprint]{jmlr2e}
+\usepackage{amsmath}
+
+\hypersetup{pdftitle={Strict improvement of shallow network approximation without attainment},pdfauthor={}}
+\ShortHeadings{Strict improvement without attainment}{}
+\firstpageno{1}
+
+\begin{document}
+\title{Strict improvement of shallow network approximation\\without attainment}
+\author{}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Can a single extra hidden unit lower the best squared error when there is no best network?
+For a discriminatory activation, the answer is yes whenever the error is positive. The key
+is to choose one accurate, possibly wide network as a reference. Its individual units give a
+finite list of ways to extend any narrower network. Averaging their squared errors gives a
+strict improvement at the level of infima. This proves Conjecture 3.13 in the 2024 preprint
+of Jentzen and Riekert.
+\end{abstract}
+\begin{keywords}
+shallow networks, squared error, greedy approximation, Hilbert space
+\end{keywords}
+
+\section{Why pointwise improvement is insufficient}
+
+Improving every candidate need not lower the infimum. For instance, $1+1/(2n)$ is smaller
+than $1+1/n$ for every positive integer $n$, yet both sequences have infimum 1. An
+improvement can vanish as the old candidates approach their best possible error.
+
+For shallow networks, Proposition~3.11 of \citet{jr} improves each network with positive
+risk. Corollary~3.12 deduces strict improvement of the infimum when a minimizer exists. We
+remove that assumption by obtaining a bound whose parameters are fixed before taking the
+infimum.
+
+\subsection{The setting}
+
+Let $d$ be a positive integer, $a\le b$ real, and $X=[a,b]^d$ with a finite Borel measure
+$\mu$. Let $f:X\to\mathbb R$ be bounded and measurable, and let $\sigma:\mathbb R\to\mathbb
+R$ be locally bounded and measurable. We use the Borel structures. Write
+\[
+\phi_{w,s}(x)=\sigma(w\cdot x+s),\qquad
+D=\{\phi_{w,s}:w\in\mathbb R^d,\ s\in\mathbb R\}.
+\]
+The activation is \emph{discriminatory} for $\mu$ if the only $u\in L^1(\mu)$ satisfying
+$\int_X\phi u\,d\mu=0$ for every $\phi\in D$ is zero almost everywhere. For $h\ge0$ an
+integer, put
+\[
+A_h=\left\{c+\sum_{i=1}^h v_i\phi_i:
+     c,v_i\in\mathbb R,\ \phi_i\in D\right\},\qquad
+I_h=\inf_{g\in A_h}\int_X(g-f)^2\,d\mu.
+\]
+In particular, $A_0$ consists of constants. The finiteness of $\mu$ also follows in
+Setting~3.1 of \citet{jr} from the finite risks at the constants 0 and 1, since $1\le
+2f^2+2(1-f)^2$ pointwise.
+
+\begin{theorem}\label{thm:main}
+If $\sigma$ is discriminatory for $\mu$, then $I_{h+1}<I_h$ whenever $I_h>0$. Equivalently,
+strict decrease holds for every $h<\mathcal K$, where $\mathcal
+K=\inf(\{h\ge0:I_h=0\}\cup\{\infty\})$ with the infimum taken over nonnegative integer widths.
+\end{theorem}
+
+\section{A uniform bound from one reference}
+
+Work in a real Hilbert space $H$. For $A\ne\varnothing$ and $f\in H$, write $E_A=\inf_{g\in
+A}\|f-g\|^2$. Suppose $D\subset H$ is a collection of features. We will only use the ability
+to rescale an old output and add a multiple of one feature.
+
+\begin{lemma}\label{lem:average}
+Suppose that $g\in A$, $\phi\in D$, $0<t<1$ and $v\in\mathbb R$ imply $(1-t)g+v\phi\in B$.
+Fix a finite sum $q=\sum_{j=1}^m a_j\phi_j$ with $m\ge1$, $a_j\in\mathbb R$ and $\phi_j\in
+D$. Define
+\[
+y_j=m a_j\phi_j,\qquad E=\|f-q\|^2,\qquad
+V=\frac1m\sum_{j=1}^m\|y_j-q\|^2.
+\]
+For every $0<t<1$ we have
+\begin{equation}\label{eq:bound}
+E_B\le (1-t)E_A+tE+t^2V.
+\end{equation}
+In particular, $E<E_A$ implies $E_B<E_A$.
+\end{lemma}
+
+\begin{proof}
+Fix $g\in A$. The mean of the $y_j$ is $q$. All the candidates $g_j=(1-t)g+t y_j$ belong to
+$B$, even if their mean does not. Hence $E_B$ is at most the average of their squared
+errors.
+
+Write $r=(1-t)(f-g)+t(f-q)$. Since $f-g_j=r-t(y_j-q)$, the cross terms cancel on averaging. Indeed,
+\[
+ \frac1m\sum_{j=1}^m\langle r,y_j-q\rangle
+ =\left\langle r,\frac1m\sum_{j=1}^m y_j-q\right\rangle=0.
+\]
+Expanding each squared norm therefore gives
+\begin{equation}\label{eq:mean}
+E_B\le\frac1m\sum_{j=1}^m\|f-g_j\|^2
+=\|r\|^2+t^2V.
+\end{equation}
+For any $u,z\in H$, expanding both squares gives
+\[
+\|(1-t)u+tz\|^2=(1-t)\|u\|^2+t\|z\|^2-t(1-t)\|u-z\|^2.
+\]
+Apply this identity to $u=f-g$ and $z=f-q$. Dropping the last, nonpositive term bounds the
+right side of~\eqref{eq:mean} by $(1-t)\|f-g\|^2+tE+t^2V$. The same $q$, its decomposition
+and $t$ work for every $g$. Taking the infimum over $g\in A$ proves~\eqref{eq:bound}.
+
+Now let $\Delta=E_A-E>0$. Take $t=\Delta/[2(V+\Delta)]$, so $0<t\le1/2$ and $tV\le\Delta/2$. Substitution into~\eqref{eq:bound} yields
+\[
+E_A-E_B\ge t(\Delta-tV)\ge\frac{\Delta^2}{4(V+\Delta)}>0.
+\]
+This bound also covers $V=0$.
+\end{proof}
+The gain depends on the reference but is independent of the old candidate. In particular,
+the reference may require many features. We only need to realize one term at a time because
+we average the losses of feasible networks. The average output need never be feasible.
+
+The averaging in Lemma~\ref{lem:average} adapts the relaxed
+greedy argument of \citet[proof of Theorem~2.4, (2.43)--(2.45)]{bcdd}. Here the starting
+output is arbitrary and the comparison is between two infima. \citet[p.~2]{bk} discuss
+strict decrease when best approximants exist.
+
+\section{Application to the network class}
+
+\begin{proof}
+To prove Theorem~\ref{thm:main}, take $H=L^2(X,\mu;\mathbb R)$. Each affine map sends $X$ to a
+compact subset of the real line. Local boundedness of $\sigma$ therefore bounds each
+feature, with a bound that may depend on its parameters. Measurability and finiteness of
+$\mu$ put every feature, the constants and $f$ in $H$. We use their equivalence classes. In
+particular, $I_h=E_{A_h}$.
+
+\emph{Finding the reference.} Suppose a class $u\in H$ is orthogonal to all features. A
+measurable representative satisfies $\|u\|_1\le\mu(X)^{1/2}\|u\|_2<\infty$. Its products with the features are integrable and have integral zero. Discrimination gives
+$u=0$ almost everywhere. Thus the closed linear span of $D$ has zero orthogonal complement
+and equals $H$. If $I_h>0$, choose a finite linear combination $q$ with $\|f-q\|^2<I_h$.
+Since the zero output is feasible, $q$ is nonzero.
+
+\emph{Checking the width.} For $g\in A_h$, multiplying its output weights and its output
+bias by $1-t$ realizes $(1-t)g$. Appending one feature with any real coefficient $v$
+realizes $(1-t)g+v\phi$ in $A_{h+1}$. Lemma~\ref{lem:average} applies with $A=A_h$ and
+$B=A_{h+1}$, proving strict decrease even at width $h=0$.
+
+Finally, an extra unit of weight zero preserves any output. The sequence is therefore
+nonnegative and nonincreasing, so $I_h>0$ exactly when $h<\mathcal K$. This remains true if
+no width has zero infimum.
+\end{proof}
+\textbf{Scope.} No priority claim is made. The result concerns
+Question~1 of \href{https://openfrontiers.vercel.app/problems/icm-2022-opt-26}{OP-1239}
+only. It gives no convergence or speed guarantee for a training algorithm.
+
+\paragraph{Verification and disclosure.} ChatGPT and Codex contributed to the proof, checks,
+writing and Lean source. The companion file
+\href{https://github.com/Myles-Li/jr313-lean/blob/v1.1.0/OP1239Q1.lean}{\texttt{OP1239Q1.lean}}
+uses induction on the linear span to obtain the quadratic estimate. We checked both main
+results locally with Lean 4.33.1. The theorem \texttt{question\_one} treats finite measures.
+The theorem \texttt{conjecture\_3\_13} derives finiteness from the risks at constants 0 and
+1. We used Mathlib commit
+\par\nobreak\centerline{\href{https://github.com/leanprover-community/mathlib4/commit/0df444a360eaa60ab8c11dca51a86af692955474}{\texttt{0df444a360eaa60ab8c11dca51a86af692955474}}.}
+The formalization uses a finite constant in place of the variance $V$. It proves strict
+decrease. The explicit lower bound in terms of $\Delta$ and $V$ is proved here on paper.
+
+\begin{thebibliography}{3}
+\bibitem[Barron et~al.(2008)Barron, Cohen, Dahmen, and DeVore]{bcdd}
+A.~R.~Barron, A.~Cohen, W.~Dahmen, and R.~A.~DeVore.
+\href{https://arxiv.org/pdf/0803.1718#page=15}{Approximation and learning by greedy algorithms}.
+\emph{Annals of Statistics}, 36:64--94, 2008.
+
+\bibitem[Borodin and Kopeck\'a(2022)]{bk}
+P.~A.~Borodin and E.~Kopeck\'a.
+\href{https://arxiv.org/pdf/2108.04612#page=2}{Sequences of $m$-term deviations in Hilbert space}.
+\emph{Journal of Approximation Theory}, 284:105821, 2022.
+Page numbers refer to arXiv:2108.04612v1.
+
+\bibitem[Jentzen and Riekert(2024)]{jr}
+A.~Jentzen and A.~Riekert.
+Non-convergence to global minimizers for Adam and stochastic gradient descent optimization
+and constructions of local minimizers in the training of artificial neural networks.
+\href{https://arxiv.org/pdf/2402.05155v1#page=15}{arXiv:2402.05155v1}, 2024, pp.~10--15.
+\href{https://doi.org/10.1137/24M1639464}{\emph{SIAM/ASA Journal on Uncertainty
+Quantification}}, 13:1294--1333, 2025.
+All numbering follows arXiv v1. Corollary~3.13 on p.~12 of the
+\href{https://zenodo.org/records/15101184}{March 2025 manuscript} concerns a different
+statement.
+\end{thebibliography}
+\end{document}

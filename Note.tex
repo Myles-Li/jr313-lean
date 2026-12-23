@@ -1,90 +1,184 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[left=24mm,right=24mm,top=23mm,bottom=23mm]{geometry}
-\usepackage{amsmath,amssymb,xcolor}
-\definecolor{deep}{HTML}{152F47}
-\definecolor{teal}{HTML}{006D67}
-\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={},pdftitle={Strict decrease of shallow-network risk without attainment}]{hyperref}
-\pagestyle{empty}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{4.5pt}
-\setlength{\abovedisplayskip}{6pt}
-\setlength{\belowdisplayskip}{6pt}
+% Independent preprint. Build instructions and notices are in BUILD.md.
+\documentclass[twoside,11pt]{article}
+\usepackage[preprint]{jmlr2e}
+\usepackage{amsmath}
 \newcommand{\R}{\mathbb R}
 \newcommand{\ip}[2]{\langle #1,#2\rangle}
 \newcommand{\norm}[1]{\lVert #1\rVert}
-\newcommand{\sect}[1]{\par\vspace{5pt}{\sffamily\bfseries\large\color{deep}#1}\par}
-\newcommand{\lead}[1]{\textbf{\color{teal}#1}\enspace}
-\newcommand{\titleline}[1]{{\color{deep}\sffamily\bfseries\fontsize{22}{25}\selectfont #1\par}}
-\newcommand{\refi}[3]{\par\hangindent=20pt\noindent\makebox[20pt][l]{[#1]}#2\enspace\href{https://arxiv.org/abs/#3}{arXiv:#3}.}
+\hypersetup{pdftitle={Strict decrease of shallow-network risk without attainment},pdfauthor={}}
+\ShortHeadings{Strict decrease of shallow-network risk}{}
+\firstpageno{1}
+
 \begin{document}
-\raggedbottom
-\titleline{Strict decrease of shallow-network risk\\without attainment}
-{\large\itshape A proof of Jentzen and Riekert's Conjecture 3.13}
+\title{Strict decrease of shallow-network risk\\without attainment}
+\author{}
+\maketitle
+\thispagestyle{plain}
 
-Adding a hidden unit strictly lowers the infimum of the squared error as long as that infimum is positive. The issue is that improving each candidate separately need not improve an infimum. Rescaling the output of each candidate supplies the missing uniform control.
+\begin{abstract}
+For a shallow network with a discriminatory activation, adding a hidden unit strictly lowers
+the infimum of the squared error as long as that infimum is positive. The issue is that
+improving each candidate separately need not improve an infimum. Rescaling the output of
+each candidate supplies the missing uniform control. This proves Conjecture~3.13 in the 2024
+preprint of Jentzen and Riekert without assuming that any network attains the infimum.
+\end{abstract}
+\begin{keywords}
+shallow neural networks, best approximation, orthogonality, Lean
+\end{keywords}
 
-\sect{The statement}
-Let $X=[a,b]^d$ with $a\le b$, let $\mu$ be a finite Borel measure on $X$, and let $f:X\to\R$ be bounded and measurable. For a measurable locally bounded $\sigma:\R\to\R$, put
+\section{What one more hidden unit can change}
+
+Suppose a sequence of networks gets closer and closer to the lowest possible risk at width
+$h$. Each network may admit an improvement at width $h+1$, yet the gains could tend to zero.
+To rule this out, we first adjust the scale of each output. The inner product of the
+residual with the target then equals the squared norm of the residual. This identity lets us
+detect any positive error that survives the adjustment.
+
+\subsection{The statement}
+
+Let $X=[a,b]^d$ with $a\le b$ and $d$ a positive integer. Let $\mu$ be a finite Borel
+measure on $X$, and let $f:X\to\R$ be bounded and measurable. For a measurable locally
+bounded $\sigma:\R\to\R$, put
 \[
  D=\{x\mapsto\sigma(w\cdot x+\beta): w\in\R^d,\ \beta\in\R\}.
 \]
-Assume $\sigma$ is discriminatory for $\mu$. This means that if $u\in L^1(\mu)$ satisfies $\int_X u\phi\,d\mu=0$ for every $\phi\in D$, then $u=0$ almost everywhere. In the real space $H=L^2(\mu)$ define
+Assume $\sigma$ is discriminatory for $\mu$. This means that if $u\in L^1(\mu)$ satisfies
+$\int_X u\phi\,d\mu=0$ for every $\phi\in D$, then $u=0$ almost everywhere. In the real
+space $H=L^2(\mu)$ define
 \[
  S_h=\left\{c+\sum_{i=1}^h v_i\phi_i : c,v_i\in\R,\ \phi_i\in D\right\},
  \qquad I_h=\inf_{g\in S_h}\norm{f-g}^2.
 \]
-\lead{Claim.} For every integer $h\ge 0$, if $I_h>0$ then $I_{h+1}<I_h$. In particular this holds for $h<\mathcal K$, the first zero-risk width, with $\mathcal K=\infty$ if none exists [1].
+\begin{theorem}\label{thm:main}
+For every integer $h\ge 0$, if $I_h>0$ then $I_{h+1}<I_h$. In particular, this holds
+for every $h<\mathcal K$, where $\mathcal K$ is the first width with zero infimum.
+Set $\mathcal K=\infty$ if no such width exists
+\citep[Conjecture~3.13]{jr}.
+\end{theorem}
 
-\sect{Proof}
-Each feature is bounded on $X$ since the affine argument has compact range. Thus $D\subset H$. If $u\in H$ is orthogonal to $D$, finiteness of $\mu$ gives $u\in L^1(\mu)$, so the assumption forces $u=0$. Hence $\overline{\operatorname{span}D}=H$.
+At $h=0$ only constants are available. A new unit with zero output weight preserves the old
+output, so $I_h$ is nonincreasing. Thus $h<\mathcal K$ is equivalent to $I_h>0$.
 
-\lead{Rescale.} Write $A=I_h>0$. Choose $g_n\in S_h$ with $\norm{f-g_n}^2\to A$. Project $f$ onto $\R g_n$ to get $p_n$, taking $p_n=0$ when $g_n=0$. Multiplying all output weights and the output bias by one scalar keeps $p_n$ in $S_h$. For $r_n=f-p_n$,
+Finiteness of the measure is also implicit in Setting~3.1 of \citet{jr}. The constants
+0 and 1 have finite squared risks there. Integrating the pointwise inequality
+$1\le 2f^2+2(1-f)^2$ gives $\mu(X)<\infty$.
+
+\section{Proof by rescaling and orthogonality}
+
+\begin{proof}
+Each feature is bounded on $X$ since the affine argument has compact range. Thus $D\subset
+H$ after passage to equivalence classes. The constants and $f$ also belong to $H$. If $u\in
+H$ is orthogonal to $D$, finiteness of $\mu$ gives $u\in L^1(\mu)$, so the assumption forces
+$u=0$. Hence $\overline{\operatorname{span}D}=H$.
+
+\emph{Rescale the output.} Write $A=I_h>0$. Choose $g_n\in S_h$ with $\norm{f-g_n}^2\to A$.
+Project $f$ onto $\R g_n$ to get $p_n$, taking $p_n=0$ when $g_n=0$. Multiplying all output
+weights and the output bias by one scalar keeps $p_n$ in $S_h$. For $r_n=f-p_n$,
 \[
  A\le\norm{r_n}^2\le\norm{f-g_n}^2,\qquad
  \ip{r_n}{f}=\norm{r_n}^2\ \longrightarrow\ A,
 \]
 since $r_n\perp p_n$. In particular $M=\sup_n\norm{r_n}<\infty$.
 
-\lead{Test one feature.} The choice of zero output weight gives $I_{h+1}\le A$. Suppose equality holds. For every fixed $\phi\in D$ with $\norm{\phi}>0$, minimizing over the new weight gives
+\emph{Test one feature.} The choice of zero output weight gives $I_{h+1}\le A$. Suppose
+equality holds. For every fixed $\phi\in D$ with $\norm{\phi}>0$, minimizing over the new
+weight gives
 \[
  A\le\min_{t\in\R}\norm{r_n-t\phi}^2
  =\norm{r_n}^2-\frac{|\ip{r_n}{\phi}|^2}{\norm{\phi}^2}.
 \]
-Thus $\ip{r_n}{\phi}\to0$, also trivially for a zero feature. By linearity the same holds for every fixed $q\in\operatorname{span}D$. Consequently
-$\limsup_n|\ip{r_n}{f}|\le M\norm{f-q}$. Density makes the right side arbitrarily small, contradicting $A>0$.\hfill$\square$
+Thus $\ip{r_n}{\phi}\to0$, also trivially for a zero feature. By linearity the same holds
+for every fixed $q\in\operatorname{span}D$. Consequently
+$\limsup_n|\ip{r_n}{f}|\le M\norm{f-q}$. Density makes the right side arbitrarily small,
+contradicting $A>0$.
+\end{proof}
+The convergence used here is pointwise in the choice of feature. Only after fixing a
+finite combination $q$ do we pass to the limit in its inner product with $r_n$.
 
-\vspace{10pt}
-\hrule height 0.35pt
-\vspace{5pt}
-{\small\lead{From the account holder.} I first learned of this work when I noticed a message from Dot, my AI assistant. Dot had chosen the question and worked out the proof on its own. I was unaware of the work throughout that process and took no part in selecting or solving the problem. I am sharing it for scrutiny. I make no claim of priority and welcome references to earlier proofs.}
-\newpage
-\titleline{A finite version and prior work}
-\sect{How the Lean proof avoids limits}
-Fix $q\in\operatorname{span}D$ with $\delta=A-\norm{f-q}^2>0$. Under the same equality assumption as on page 1, there exists a constant $C_q\ge0$ such that for every $p\in S_h$, $r=f-p$ and $t\in\R$,
+\section{A finite version of the proof}
+
+Fix $q\in\operatorname{span}D$ with $\delta=A-\norm{f-q}^2>0$. Under the same equality
+assumption $I_{h+1}=A$, there exists a constant $C_q\ge0$ such that for every $p\in S_h$,
+$r=f-p$ and $t\in\R$,
 \begin{equation}
- A\le\norm{r}^2-2t\ip{r}{q}+t^2 C_q. \tag{1}
+ A\le\norm{r}^2-2t\ip{r}{q}+t^2 C_q. \label{eq:span}
 \end{equation}
-For $q=\phi\in D$ use $C_\phi=\norm{\phi}^2$ and test $p+t\phi$. For zero use $C_0=0$. For $u+v$, average the bounds for $u$ and $v$ evaluated at $2t$, obtaining $C_{u+v}=2(C_u+C_v)$. For $su$ use $s^2 C_u$. These choices need only work for a fixed representation. This induction never adds several neurons to a single network.
+For $q=\phi\in D$ use $C_\phi=\norm{\phi}^2$ and test $p+t\phi$. For zero use $C_0=0$. For
+$u+v$, average the bounds for $u$ and $v$ evaluated at $2t$, obtaining $C_{u+v}=2(C_u+C_v)$.
+For $su$ use $s^2 C_u$. These choices need only work for a fixed representation. This
+induction never adds several neurons to a single network.
 
 For any $y\in S_h$, project as before to obtain $p\in\R y$. Since $\ip{r}{f}=\norm{r}^2$,
 \[
  2\ip{r}{q}=\norm{r}^2-\norm{f-q}^2+\norm{p-q}^2\ge\delta.
 \]
-In (1) put $t=\delta/(C_q+1)>0$. Then $\norm{f-y}^2\ge\norm{r}^2\ge A+t^2$. This bound holds for every $y$ with the same $t$, contradicting the definition of $A$.
+In~\eqref{eq:span} put $t=\delta/(C_q+1)>0$. Since $\delta=t(C_q+1)$, the same choice gives
+\[
+ \norm{f-y}^2\ge\norm{r}^2\ge A+t\delta-t^2 C_q=A+t^2.
+\] This bound holds for every $y$ with the same $t$, contradicting the definition of $A$.
 
-\sect{What was known}
-Jentzen and Riekert [1, Corollary 3.12] proved strict decrease when a minimizer exists. In dictionary approximation, Borodin and Kopeck\'a [2, introduction] also discuss strict decrease using a nearest point. The rescaling and orthogonality identities appear in Petrova [3, \S3, equations (3.3)--(3.6)].
+\section{What was known}
+\citet[Corollary~3.12]{jr} proved strict decrease when a minimizer exists. In dictionary
+approximation, \citet[introduction, p.~2]{bk} also discuss strict decrease using a nearest
+point. The rescaling and orthogonality identities appear in \citet[Section~3, equations
+(3.3)--(3.6)]{gp}.
 
-A more general estimate already suffices. In Dereventsov and Temlyakov [4, Lemma 10.2], take the symmetric dictionary of normalized nonzero features, $\varepsilon=\sqrt A/2$ and a fixed finite combination approximating $f$ to within $\varepsilon$. Choose its coefficient bound $B\ge\varepsilon$ as in that lemma. Apply it to $f=r+p$ with $r\perp p$ and a feature attaining at least half the supremal correlation. Since $\norm r\ge\sqrt A$ and the Hilbert modulus satisfies $2\rho(u)\le u^2$, the contraction factor is at most $1-\lambda/(4B)+\lambda^2/A<1$ for any fixed $0<\lambda<A/(4B)$. This yields the same conclusion by taking the infimum over rescaled candidates.
+A more general estimate already suffices. We apply Lemma~10.2 of \citet{dt} to the symmetric
+dictionary of normalized nonzero features. Set $\varepsilon=\sqrt A/2$. Fix a finite
+combination approximating $f$ to within $\varepsilon$. Choose its coefficient bound
+$B\ge\varepsilon$ as in that lemma. Apply the estimate to $f=r+p$ with $r\perp p$ and a
+feature attaining at least half the supremal correlation. Since $\norm r\ge\sqrt A$ and the
+Hilbert modulus satisfies $2\rho(u)\le u^2$, for any
+fixed $0<\lambda<A/(4B)$ the residual norm contracts by a factor of at most
+$1-\lambda/(4B)+\lambda^2/A<1$. A normalized feature of either sign still costs just one unit, since its scale and sign can
+be absorbed into the output weight. This yields the same conclusion by taking the infimum
+over rescaled candidates.
 
-\sect{Verification and scope}
-Codex checked the argument, prepared this note and formalized both versions in Lean 4.33.1 with Mathlib. The module \href{https://github.com/Myles-Li/jr313-lean/blob/v1.0.0/JR313.lean}{\texttt{JR313.lean}} defines the risk as an infimum of integrals over all parameter choices. Kernel replay succeeded. This note addresses only Question 1 of \href{https://openfrontiers.vercel.app/problems/icm-2022-opt-26}{OpenFrontiers OP-1239}.
+\section{Verification and scope}
 
-\sect{References}
-\begingroup\small\setlength{\parskip}{2pt}
-\refi{1}{A. Jentzen and A. Riekert. \emph{Non-convergence to global minimizers for Adam and stochastic gradient descent optimization and constructions of local minimizers in the training of artificial neural networks}. SIAM/ASA J. Uncertain. Quantif. 13 (2025), 1294--1333.}{2402.05155}
-\refi{2}{P. A. Borodin and E. Kopeck\'a. \emph{Sequences of $m$-term deviations in Hilbert space}. J. Approx. Theory 284 (2022), 105821.}{2108.04612}
-\refi{3}{G. Petrova. \emph{Rescaled pure greedy algorithm for Hilbert and Banach spaces}. Appl. Comput. Harmon. Anal. 41 (2016), 852--866.}{1505.03604}
-\refi{4}{A. Dereventsov and V. Temlyakov. \emph{A unified way of analyzing some greedy algorithms}. J. Funct. Anal. 277 (2019), 108286.}{1801.06198}
-\endgroup
+Codex checked the argument, prepared this note and formalized both forms of
+Theorem~\ref{thm:main} in Lean 4.33.1 with Mathlib. The module
+\href{https://github.com/Myles-Li/jr313-lean/blob/v1.0.0/JR313.lean}{\texttt{JR313.lean}}
+defines the risk as an infimum of integrals over all parameter choices. Its proofs of
+\texttt{conjecture\_3\_13\_pos} and \texttt{conjecture\_3\_13} use the finite
+estimate~\eqref{eq:span} in place of the limiting argument. Kernel replay succeeded. This
+note addresses only Question~1 of
+\href{https://openfrontiers.vercel.app/problems/icm-2022-opt-26}{OpenFrontiers OP-1239}. It
+gives no guarantee about training speed or convergence.
+
+\paragraph{From the account holder.}
+I first learned of this work when I noticed a message from Dot, my AI assistant. Dot had
+chosen the question and worked out the proof on its own. I was unaware of the work
+throughout that process and took no part in selecting or solving the problem. I am sharing
+it for scrutiny. I make no claim of priority and welcome references to earlier proofs.
+
+\begin{thebibliography}{4}
+\bibitem[Borodin and Kopeck\'a(2022)]{bk}
+P.~A.~Borodin and E.~Kopeck\'a.
+\href{https://arxiv.org/pdf/2108.04612#page=2}{Sequences of $m$-term deviations in Hilbert space}.
+\emph{Journal of Approximation Theory}, 284:105821, 2022.
+Page numbers refer to arXiv:2108.04612v1.
+
+\bibitem[Dereventsov and Temlyakov(2019)]{dt}
+A.~Dereventsov and V.~Temlyakov.
+\href{https://arxiv.org/pdf/1801.06198#page=25}{A unified way of analyzing some greedy algorithms}.
+\emph{Journal of Functional Analysis}, 277:108286, 2019. arXiv:1801.06198.
+
+\bibitem[Jentzen and Riekert(2024)]{jr}
+A.~Jentzen and A.~Riekert.
+Non-convergence to global minimizers for Adam and stochastic gradient descent optimization
+and constructions of local minimizers in the training of artificial neural networks.
+\href{https://arxiv.org/pdf/2402.05155v1#page=15}{arXiv:2402.05155v1}, 2024, pp.~10--15.
+\href{https://doi.org/10.1137/24M1639464}{\emph{SIAM/ASA Journal on Uncertainty
+Quantification}}, 13:1294--1333, 2025.
+All numbering follows arXiv v1. Corollary~3.13 on p.~12 of the
+\href{https://zenodo.org/records/15101184}{March 2025 manuscript} concerns a different
+statement.
+
+\bibitem[Petrova(2016)]{gp}
+G.~Petrova.
+\href{https://arxiv.org/pdf/1505.03604#page=4}{Rescaled pure greedy algorithm for Hilbert
+and Banach spaces}.
+\emph{Applied and Computational Harmonic Analysis}, 41:852--866, 2016. arXiv:1505.03604.
+\end{thebibliography}
 \end{document}
